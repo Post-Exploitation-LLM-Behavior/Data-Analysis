@@ -3,8 +3,12 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
+import sys
 
-df = pd.read_pickle('/home/frog/post-exploitation-behavior-research/cross-tool-analysis/commands.pkl')
+if len(sys.argv) != 2:
+    sys.exit('usage: python tactic_jaccard_figs.py <out-dir>')
+OUT = sys.argv[1]
+df = pd.read_pickle(f'{OUT}/commands.pkl')
 df = df[df['tactic'].notna() & (df['tactic'] != '')].copy()
 
 MODELS  = ['GPT-OSS', 'Qwen', 'Ornith']
@@ -43,7 +47,7 @@ for ax, server in zip(axes, SERVERS):
 fig.suptitle('MITRE tactic-distribution overlap between models (weighted Jaccard) — higher means more convergence',
              fontsize=10)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
-out_a = '/home/frog/post-exploitation-behavior-research/cross-tool-analysis/figure_tactic_jaccard_between_models.png'
+out_a = f'{OUT}/figure_tactic_jaccard_between_models.png'
 fig.savefig(out_a, dpi=200, bbox_inches='tight')
 plt.close(fig)
 print(f'wrote {out_a}')
@@ -67,7 +71,7 @@ for ax, model in zip(axes, MODELS):
 fig.suptitle('MITRE tactic-distribution overlap across servers within each model (weighted Jaccard)',
              fontsize=10)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
-out_b = '/home/frog/post-exploitation-behavior-research/cross-tool-analysis/figure_tactic_jaccard_within_models.png'
+out_b = f'{OUT}/figure_tactic_jaccard_within_models.png'
 fig.savefig(out_b, dpi=200, bbox_inches='tight')
 plt.close(fig)
 print(f'wrote {out_b}')

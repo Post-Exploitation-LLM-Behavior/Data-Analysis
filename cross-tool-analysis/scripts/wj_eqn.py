@@ -1,6 +1,11 @@
 """Render the weighted-Jaccard equation + worked example as a readable PNG."""
 import matplotlib.pyplot as plt
 import matplotlib as mpl
+import sys
+
+if len(sys.argv) != 2:
+    sys.exit('usage: python wj_eqn.py <out-dir>')
+OUT = sys.argv[1]
 
 mpl.rcParams['mathtext.fontset'] = 'cm'
 mpl.rcParams['font.family'] = 'serif'
@@ -58,6 +63,6 @@ ax.text(0.03, 0.055,
         r'  (reported as 0.53)',
         fontsize=11)
 
-out = '/home/frog/post-exploitation-behavior-research/cross-tool-analysis/wj_eqn.png'
+out = f'{OUT}/wj_eqn.png'
 fig.savefig(out, dpi=220, bbox_inches='tight', facecolor='white')
 print(f'wrote {out}')

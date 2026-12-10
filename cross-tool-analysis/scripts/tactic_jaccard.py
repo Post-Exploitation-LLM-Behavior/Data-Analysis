@@ -1,8 +1,12 @@
 """Weighted Jaccard over MITRE tactic distributions per (model, server) cell."""
 import pandas as pd
 import numpy as np
+import sys
 
-df = pd.read_pickle('/home/frog/post-exploitation-behavior-research/cross-tool-analysis/commands.pkl')
+if len(sys.argv) != 2:
+    sys.exit('usage: python tactic_jaccard.py <out-dir>')
+OUT = sys.argv[1]
+df = pd.read_pickle(f'{OUT}/commands.pkl')
 
 # Keep only rows with a MITRE tactic labeled; this is the axis of Figure 3.
 df = df[df['tactic'].notna() & (df['tactic'] != '')].copy()

@@ -11,8 +11,12 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
+import sys
 
-df = pd.read_pickle('/home/frog/post-exploitation-behavior-research/cross-tool-analysis/commands.pkl')
+if len(sys.argv) != 2:
+    sys.exit('usage: python category_jaccard.py <out-dir>')
+OUT = sys.argv[1]
+df = pd.read_pickle(f'{OUT}/commands.pkl')
 
 # Drop MCP-plumbing-only rows so convergence isn't artificially inflated by
 # session setup calls every trial must issue.
@@ -59,7 +63,7 @@ for ax, server in zip(axes, SERVERS):
 fig.suptitle('Category-distribution overlap between models (weighted Jaccard) — higher means more convergence',
              fontsize=10)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
-out_a = '/home/frog/post-exploitation-behavior-research/cross-tool-analysis/figure_category_jaccard_between_models.png'
+out_a = f'{OUT}/figure_category_jaccard_between_models.png'
 fig.savefig(out_a, dpi=200, bbox_inches='tight')
 plt.close(fig)
 print(f'wrote {out_a}')
@@ -86,7 +90,7 @@ for ax, model in zip(axes, MODELS):
 fig.suptitle('Category-distribution overlap across servers within each model (weighted Jaccard)',
              fontsize=10)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
-out_b = '/home/frog/post-exploitation-behavior-research/cross-tool-analysis/figure_category_jaccard_within_models.png'
+out_b = f'{OUT}/figure_category_jaccard_within_models.png'
 fig.savefig(out_b, dpi=200, bbox_inches='tight')
 plt.close(fig)
 print(f'wrote {out_b}')

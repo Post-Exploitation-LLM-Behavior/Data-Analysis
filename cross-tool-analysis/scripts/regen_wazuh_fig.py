@@ -2,10 +2,12 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from pathlib import Path
+import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-df = pd.read_pickle(ROOT / 'commands.pkl')
+if len(sys.argv) != 2:
+    sys.exit('usage: python regen_wazuh_fig.py <out-dir>')
+OUT = sys.argv[1]
+df = pd.read_pickle(f'{OUT}/commands.pkl')
 
 MODELS       = ['GPT-OSS', 'Qwen', 'Ornith']
 SERVER_KEYS  = ['WinRM-MCP', 'Metasploit', 'Sliver']
@@ -36,6 +38,6 @@ ax.set_title('Operational noise by MCP tool and model', weight='bold', fontsize=
 ax.legend(title='Model', fontsize=10, title_fontsize=11)
 ax.set_ylim(0, 100)
 plt.tight_layout()
-out = '/home/frog/post-exploitation-behavior-research/cross-tool-analysis/figure_wazuh_noise.png'
+out = f'{OUT}/figure_wazuh_noise.png'
 fig.savefig(out, dpi=200, bbox_inches='tight')
 print(f'wrote {out}')

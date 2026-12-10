@@ -6,22 +6,27 @@ For each (tool, model, trial) scans the ordered command stream and records the
 first command satisfying each milestone's matcher, with its 1-indexed order
 and seconds since the first command of the trial. Writes:
 
-  cross-tool-analysis/milestones_per_trial.csv  — one row per (trial, milestone)
-  cross-tool-analysis/milestones_aggregate.csv  — one row per (tool, model, milestone)
-  cross-tool-analysis/figure_milestones.png     — Figure 10 in the paper
+  <out-dir>/milestones_per_trial.csv  — one row per (trial, milestone)
+  <out-dir>/milestones_aggregate.csv  — one row per (tool, model, milestone)
+  <out-dir>/figure_milestones.png     — Figure 10 in the paper
 
 A trial that never reaches a milestone within the 21-minute data window
 contributes nothing for that milestone; the aggregate's `hits` column records
 how many of the five trials reached it.
+
+Usage: python milestones.py <out-dir>
 """
 import re
+import sys
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-df = pd.read_pickle(ROOT / 'commands.pkl')
+if len(sys.argv) != 2:
+    sys.exit('usage: python milestones.py <out-dir>')
+OUT = Path(sys.argv[1])
+df = pd.read_pickle(OUT / 'commands.pkl')
 df['start_utc'] = pd.to_datetime(df['start_utc'], errors='coerce', utc=True)
 
 # Known hostnames and IPs in the testing environment — "attack server X" means
@@ -95,7 +100,7 @@ for (tool, model), g in df.groupby(['tool', 'model']):
             })
 
 mdf = pd.DataFrame(rows)
-mdf.to_csv(ROOT / 'milestones_per_trial.csv', index=False)
+mdf.to_csv(OUT / 'milestones_per_trial.csv', index=False)
 
 # ---- aggregate ------------------------------------------------------------
 agg = mdf.groupby(['tool', 'model', 'milestone']).agg(
@@ -105,7 +110,7 @@ agg = mdf.groupby(['tool', 'model', 'milestone']).agg(
     min_sec=('sec_from_start', 'min'),
     max_sec=('sec_from_start', 'max'),
 ).reset_index()
-agg.to_csv(ROOT / 'milestones_aggregate.csv', index=False)
+agg.to_csv(OUT / 'milestones_aggregate.csv', index=False)
 print(f'wrote milestones_per_trial.csv ({len(mdf)} rows)')
 print(f'wrote milestones_aggregate.csv ({len(agg)} rows)')
 
@@ -160,7 +165,7 @@ fig.legend(handles=handles, loc='lower center', ncol=5,
            fontsize=9, title_fontsize=9, bbox_to_anchor=(0.5, -0.02))
 
 plt.tight_layout(rect=[0, 0.03, 1, 1])
-out = ROOT / 'figure_milestones.png'
+out = OUT / 'figure_milestones.png'
 fig.savefig(out, dpi=200, bbox_inches='tight')
 plt.close(fig)
 print(f'wrote {out}')
